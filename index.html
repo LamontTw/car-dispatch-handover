@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>智能車輛調度系統 — 系統交接文件</title>
+<meta name="description" content="Car Dispatch System 系統交接文件：架構、資料模型、業務流程、部署運維、風險與接手清單。" />
+<style>
+  :root{
+    --blue:#2563eb; --blue-dark:#1e40af; --teal:#0d9488; --amber:#d97706;
+    --red:#dc2626; --green:#16a34a; --slate:#334155; --slate-light:#64748b;
+    --bg:#f8fafc; --card:#ffffff; --border:#e2e8f0; --ink:#0f172a;
+    --shadow:0 1px 3px rgba(15,23,42,.08),0 8px 24px rgba(15,23,42,.05);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.75;font-size:16px;
+  }
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{background:#eef2ff;color:#3730a3;padding:.1em .4em;border-radius:5px;font-size:.88em;font-family:"Cascadia Code",Consolas,monospace}
+  pre{background:#0f172a;color:#e2e8f0;padding:18px 20px;border-radius:10px;overflow:auto;font-size:.86em;line-height:1.6}
+  pre code{background:none;color:inherit;padding:0}
+
+  /* layout */
+  .layout{display:flex;max-width:1280px;margin:0 auto}
+  .sidebar{
+    width:268px;flex-shrink:0;position:sticky;top:0;align-self:flex-start;height:100vh;
+    overflow-y:auto;padding:28px 18px;border-right:1px solid var(--border);background:var(--card);
+  }
+  .sidebar h1{font-size:1.05rem;margin:0 0 4px;color:var(--ink)}
+  .sidebar .sub{font-size:.78rem;color:var(--slate-light);margin-bottom:20px}
+  .sidebar nav a{
+    display:block;padding:7px 12px;border-radius:8px;color:var(--slate);
+    font-size:.9rem;margin-bottom:2px
+  }
+  .sidebar nav a:hover{background:#f1f5f9;text-decoration:none}
+  .sidebar nav a.group{font-weight:700;color:var(--ink);margin-top:14px;font-size:.82rem;letter-spacing:.02em;text-transform:uppercase}
+  .content{flex:1;min-width:0;padding:40px 56px 120px}
+
+  /* hero */
+  .hero{border-radius:16px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;border:1px solid var(--border)}
+  .hero img{width:100%;display:block}
+  .badge-row{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+  .badge{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-size:.8rem;color:var(--slate);box-shadow:var(--shadow)}
+  .badge b{color:var(--ink)}
+
+  section{margin-bottom:54px;scroll-margin-top:24px}
+  h2{font-size:1.65rem;margin:0 0 6px;padding-bottom:10px;border-bottom:2px solid var(--border)}
+  h2 .num{color:var(--blue);font-weight:800;margin-right:10px}
+  h3{font-size:1.18rem;margin:28px 0 10px;color:var(--slate)}
+  p{margin:10px 0}
+
+  figure{margin:20px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+  figure img{width:100%;display:block}
+  figcaption{padding:10px 16px;font-size:.85rem;color:var(--slate-light);background:#fbfdff;border-top:1px solid var(--border)}
+
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{background:#f1f5f9;font-weight:700;color:var(--slate)}
+  tr:last-child td{border-bottom:none}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 26px;box-shadow:var(--shadow);margin:16px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:16px 0}
+  .grid .card{margin:0}
+
+  .callout{border-left:4px solid var(--blue);background:#eff6ff;padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0}
+  .callout.warn{border-color:var(--amber);background:#fffbeb}
+  .callout.danger{border-color:var(--red);background:#fef2f2}
+  .callout.ok{border-color:var(--green);background:#f0fdf4}
+  .callout p:first-child{margin-top:0}
+  .callout p:last-child{margin-bottom:0}
+
+  .sev{display:inline-block;padding:2px 9px;border-radius:6px;font-size:.74rem;font-weight:700;color:#fff;white-space:nowrap}
+  .sev.crit{background:var(--red)}
+  .sev.high{background:#ea580c}
+  .sev.med{background:var(--amber)}
+  .sev.low{background:var(--slate-light)}
+
+  ul.check{list-style:none;padding-left:0}
+  ul.check li{padding:8px 0 8px 34px;position:relative;border-bottom:1px dashed var(--border)}
+  ul.check li:before{content:"☐";position:absolute;left:6px;top:7px;font-size:1.1rem;color:var(--blue)}
+
+  .toc-top{display:none}
+  footer{border-top:1px solid var(--border);padding:24px 0;color:var(--slate-light);font-size:.85rem;text-align:center}
+
+  @media(max-width:900px){
+    .sidebar{display:none}
+    .content{padding:24px 20px 80px}
+    .toc-top{display:block;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>智能車輛調度系統</h1>
+    <div class="sub">Car Dispatch System · 系統交接文件 v1.0</div>
+    <nav>
+      <a href="#summary" class="group">交接總覽</a>
+      <a href="#summary">0. 交接摘要</a>
+      <a href="#overview">1. 系統總覽</a>
+      <a href="#tech" class="group">技術</a>
+      <a href="#architecture">2. 系統架構</a>
+      <a href="#datamodel">3. 資料模型</a>
+      <a href="#workflow">4. 核心業務流程</a>
+      <a href="#deploy" class="group">運維與接手</a>
+      <a href="#deployment">5. 部署與環境</a>
+      <a href="#codemap">6. 程式碼地圖</a>
+      <a href="#checklist">7. 啟動 Checklist</a>
+      <a href="#docs">8. 附錄：既有文件</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="hero">
+      <img src="images/cover.png" alt="Car Dispatch System 封面主視覺" />
+    </div>
+    <div class="badge-row">
+      <span class="badge"><b>產品</b> 餐飲物流車輛調度平台</span>
+      <span class="badge"><b>技術</b> Next.js 14 · Firebase · LINE</span>
+      <span class="badge"><b>狀態</b> 生產運行中（Production）</span>
+      <span class="badge"><b>文件版本</b> v1.0 · 2026-06</span>
+    </div>
+
+    <div class="toc-top">
+      <b>目錄：</b>
+      <a href="#summary">交接摘要</a> ·
+      <a href="#architecture">架構</a> ·
+      <a href="#datamodel">資料模型</a> ·
+      <a href="#workflow">業務流程</a> ·
+      <a href="#deployment">部署</a> ·
+      <a href="#checklist">啟動清單</a>
+    </div>
+
+    <!-- 0 交接摘要 -->
+    <section id="summary">
+      <h2><span class="num">0</span>交接摘要</h2>
+      <p>本文件為「智能車輛調度系統」（Car Dispatch System）的<strong>系統交接文件</strong>，供接手營運的公司之技術團隊使用。原開發／營運方將本系統移交給接手方繼續運營。本文件涵蓋系統架構、資料模型、業務流程、部署運維與啟動所需的最小步驟，目標是讓接手方能順利把系統跑起來。</p>
+
+      <div class="grid">
+        <div class="card">
+          <h3 style="margin-top:0">這是什麼系統</h3>
+          餐飲物流的<strong>車輛派遣管理平台</strong>。管理人員建立派遣任務，系統自動計算運費與距離，透過 <strong>LINE</strong> 通知司機接單，司機在 LINE 上完成接單／回報／上傳照片，最後產出結算報表。
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">目前狀態</h3>
+          系統<strong>正在生產環境運行</strong>（Vercel + Firebase）。具備正式（Production）與測試（Test）兩套獨立環境。
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">怎麼開始</h3>
+          先讀 <a href="#architecture">§2 架構</a> 與 <a href="#deployment">§5 部署</a> 把系統跑起來；程式碼位置見 <a href="#codemap">§6</a>；啟動步驟見 <a href="#checklist">§7</a>。運營所需的密鑰由原方另行透過 LINE 提供。
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 系統總覽 -->
+    <section id="overview">
+      <h2><span class="num">1</span>系統總覽</h2>
+      <h3>產品定位</h3>
+      <p>餐飲物流車輛調度管理平台，支援任務派遣、司機管理、即時 LINE 通知、Google Maps 距離計算、多角色權限、PDF/Excel 結算匯出。</p>
+
+      <h3>核心功能</h3>
+      <table>
+        <tr><th>模組</th><th>功能說明</th><th>對應頁面</th></tr>
+        <tr><td><b>儀表板</b></td><td>今日訂單 / 未接單訂單雙頁籤、任務類型與狀態統計圖表</td><td><code>/dashboard</code></td></tr>
+        <tr><td><b>任務管理</b></td><td>任務 CRUD、搜尋過濾、自動算運費與距離、觸發 LINE 通知、變更歷史</td><td><code>/tasks</code>、<code>/tasks/[id]</code></td></tr>
+        <tr><td><b>司機管理</b></td><td>司機 CRUD、噸位／LINE ID 維護、啟用時自動 LINE 通知</td><td><code>/drivers</code></td></tr>
+        <tr><td><b>用戶管理</b></td><td>系統帳號 CRUD、角色權限指派（僅 Admin）</td><td><code>/users</code></td></tr>
+        <tr><td><b>結算查詢</b></td><td>依司機／日期區間／狀態查詢費用、Excel／PDF 匯出</td><td><code>/settlement</code></td></tr>
+        <tr><td><b>LINE 整合</b></td><td>Flex Message 派單通知、司機接單／拒單／回報、照片上傳、司機自助註冊</td><td>Cloud Functions</td></tr>
+      </table>
+
+      <h3 id="tech">技術棧</h3>
+      <table>
+        <tr><th>層級</th><th>技術</th><th>版本／備註</th></tr>
+        <tr><td>前端框架</td><td>Next.js（App Router）</td><td>14.2.x，大量為 Client Component</td></tr>
+        <tr><td>語言</td><td>TypeScript</td><td>5.x（注意：<code>strict: false</code>）</td></tr>
+        <tr><td>UI</td><td>React 18 + Tailwind CSS 3.4 + Headless UI + Heroicons</td><td>—</td></tr>
+        <tr><td>資料庫</td><td>Cloud Firestore（NoSQL）</td><td>—</td></tr>
+        <tr><td>認證</td><td>Firebase Auth（Email/密碼 + Google OAuth）</td><td>實際用 Firebase Auth + React Context；<code>next-auth</code> 雖安裝但<strong>未使用</strong></td></tr>
+        <tr><td>即時通知</td><td>LINE Messaging API（Flex Message）</td><td>用 axios 直呼 REST，非官方 SDK</td></tr>
+        <tr><td>地圖</td><td>Google Maps Directions / Distance API</td><td>經 <code>/api/distance</code> 代理</td></tr>
+        <tr><td>報表</td><td>jspdf + xlsx + @react-pdf/renderer + pdfmake</td><td>PDF 由多套庫產生</td></tr>
+        <tr><td>後端函數</td><td>Firebase Cloud Functions v2（Node 22）</td><td>獨立 git repo（<code>functions/</code>）</td></tr>
+        <tr><td>部署</td><td>Vercel（前端）+ Firebase（Functions）</td><td>分離式架構</td></tr>
+        <tr><td>套件管理</td><td>npm</td><td>—</td></tr>
+      </table>
+
+      <div class="callout">
+        <p><strong>架構不一致提醒（接手最容易踩雷）：</strong>各模組 CRUD 走<strong>三條不同路徑</strong>——任務走 Cloud Functions（onCall）、司機／結算用 Client SDK 直接操作 Firestore、用戶走 Next.js API Routes。新增功能前務必先確認該模組屬於哪一條路徑。</p>
+      </div>
+    </section>
+
+    <!-- 2 架構 -->
+    <section id="architecture">
+      <h2><span class="num">2</span>系統架構</h2>
+      <figure>
+        <img src="images/architecture.png" alt="系統架構圖" />
+        <figcaption>圖 2-1　系統分層架構：使用者／前端（Vercel）／認證／後端（Firebase）／外部 API</figcaption>
+      </figure>
+
+      <h3>分層說明</h3>
+      <table>
+        <tr><th>層級</th><th>內容</th><th>說明</th></tr>
+        <tr><td>使用者層</td><td>管理端（瀏覽器）+ 司機端（LINE App）</td><td>管理人員用網頁操作；司機完全透過 LINE 互動</td></tr>
+        <tr><td>前端層</td><td>Next.js 14 @ Vercel</td><td>Dashboard / Tasks / Drivers / Users / Settlement 五大頁面，push main 自動部署</td></tr>
+        <tr><td>認證層</td><td>Firebase Auth</td><td>Email/密碼 + Google OAuth，角色存於 Firestore <code>users</code></td></tr>
+        <tr><td>後端層</td><td>Cloud Functions / Firestore / Cloud Storage</td><td>任務 CRUD、LINE 通知、Webhook、照片儲存</td></tr>
+        <tr><td>外部 API</td><td>LINE Messaging API、Google Maps API</td><td>派單通知與距離計算</td></tr>
+      </table>
+    </section>
+
+    <!-- 3 資料模型 -->
+    <section id="datamodel">
+      <h2><span class="num">3</span>資料模型（Firestore）</h2>
+      <figure>
+        <img src="images/data-model.png" alt="Firestore 資料模型圖" />
+        <figcaption>圖 3-1　Firestore 主要 Collection 與關聯</figcaption>
+      </figure>
+
+      <table>
+        <tr><th>Collection</th><th>用途</th><th>關鍵欄位</th><th>備註</th></tr>
+        <tr><td><code>users</code></td><td>系統帳號</td><td>email, name, role(admin/manager/user), active, permission</td><td>doc ID 有 email 與 UID 雙 key 並存的歷史問題</td></tr>
+        <tr><td><code>drivers</code></td><td>司機資料</td><td>name, phone, lineId, tonnage, active</td><td><code>active</code> 有 boolean 與字串 <code>'true'</code> 混用；車牌 <code>plate</code>/<code>licensePlate</code> 兩欄並存</td></tr>
+        <tr><td><code>tasks</code></td><td>派遣任務</td><td>id(DV…), date, customer, driver, status, baseFee, extraFees[], amount, contact, photoUrls</td><td>ID 由 server 遞增（DV+5碼）；status 值有不統一歷史</td></tr>
+        <tr><td><code>change_logs</code></td><td>變更稽核</td><td>collection, docId, action, changedBy, changes[]</td><td>所有任務異動同步寫入</td></tr>
+        <tr><td><code>history/{userId}/messages</code></td><td>LINE 訊息紀錄</td><td>messageText, sender, source, taskId</td><td>司機 LINE 對話留存</td></tr>
+      </table>
+
+      <div class="callout warn">
+        <p><strong>資料品質注意：</strong>① <code>drivers.active</code> 查詢需同時判斷 <code>true</code> 與 <code>'true'</code>；② task <code>status</code> 值歷史上有「等待接單／待接單」「進行中／運送中」「已完成／已送達」混用，處理狀態邏輯時要小心；③ <code>settlements</code> collection 已棄用，結算實際查 <code>tasks</code>。</p>
+      </div>
+      <p>完整欄位定義（Firestore Schema 規格）已隨原始碼交付給接手團隊（私有 repo），內容與程式碼一致，建議接手後直接沿用維護。</p>
+    </section>
+
+    <!-- 4 業務流程 -->
+    <section id="workflow">
+      <h2><span class="num">4</span>核心業務流程</h2>
+
+      <h3>4.1 任務派遣流程</h3>
+      <figure>
+        <img src="images/task-flow.png" alt="任務派遣流程圖" />
+        <figcaption>圖 4-1　任務派遣：建立 → 算費 → LINE 通知 → 司機回應 → 執行 → 完成 → 結算</figcaption>
+      </figure>
+      <ol>
+        <li><strong>建立任務</strong>：管理人員於 TaskForm 填寫，自動透過 Google Maps 計算距離，依噸位／距離計算 <code>baseFee</code> + <code>extraFees</code> = <code>amount</code>，呼叫 Cloud Function <code>createTask</code>（交易內產生 DV 編號並寫稽核），預設狀態「等待接單」。</li>
+        <li><strong>派單通知</strong>：<code>notifyDriversByTonnage</code> 依噸位群發 LINE Flex Message 給符合且有效 <code>lineId</code> 的在職司機，回寫 <code>notifiedDriverIds</code>；也可指定單一司機（<code>notifyDriverFlex</code>，空欄位自動補「無」避免 LINE API 400）。</li>
+        <li><strong>司機回應（LINE Webhook）</strong>：司機在 LINE 點按 → 接單（→待出發，寫入司機資料）／拒單（→已取消）／開始（→進行中）／完成（→已完成，等待上傳照片）。上傳照片後存入 Cloud Storage 並寫回 <code>photoUrls</code>。所有操作以交易同步寫 <code>change_logs</code>。</li>
+        <li><strong>結算</strong>：<code>SettlementTable</code> 直接以 Client SDK 查 <code>tasks</code>，依日期／司機／狀態過濾，匯出 Excel／PDF。</li>
+      </ol>
+
+      <h3>4.2 認證與授權流程</h3>
+      <figure>
+        <img src="images/auth-flow.png" alt="認證授權流程圖" />
+        <figcaption>圖 4-2　登入 → Firebase Auth → 讀取角色 → 角色權限（RBAC）</figcaption>
+      </figure>
+      <table>
+        <tr><th>角色</th><th>可存取模組</th></tr>
+        <tr><td><b>admin</b></td><td>users、drivers、tasks、settlement（全部）</td></tr>
+        <tr><td><b>manager</b></td><td>drivers、tasks、settlement</td></tr>
+        <tr><td><b>user</b></td><td>tasks</td></tr>
+      </table>
+      <p>登入後由 <code>UserContext</code> 監聽 <code>onAuthStateChanged</code>，從 Firestore <code>users</code>（先 UID 後 email）讀取角色寫入 state 與 localStorage。<strong>後端真正的存取控制依賴 Firestore Security Rules 與 <code>/api/users</code> 的 middleware</strong>。</p>
+    </section>
+
+    <!-- 5 部署 -->
+    <section id="deployment">
+      <h2><span class="num">5</span>部署與環境</h2>
+      <figure>
+        <img src="images/deployment.png" alt="部署拓撲圖" />
+        <figcaption>圖 5-1　分離式部署：前端（Vercel）與後端（Firebase）各自獨立 Git Repo</figcaption>
+      </figure>
+
+      <div class="callout danger">
+        <p><strong>關鍵：這是「雙 Git Repo」架構。</strong>主目錄是前端 repo；<code>functions/</code> 是<strong>另一個獨立 git repo</strong>，commit 歷史分開。修改後端必須進入 <code>functions/</code> 目錄各自 commit / deploy。</p>
+        <p style="margin-bottom:0">兩個 GitHub repo（皆為私有）：前端 <code>LamontTw/car-dispatch-system-1</code>、後端 <code>LamontTw/car-dispatch-functions</code>（預設分支 <code>master</code>）。</p>
+      </div>
+
+      <h3>5.1 前端部署（Vercel）</h3>
+      <pre><code># 主目錄
+git add .
+git commit -m "..."
+git push origin main      # push 到 main → Vercel 自動部署</code></pre>
+
+      <h3>5.2 後端部署（Firebase Cloud Functions）</h3>
+      <pre><code>cd functions
+npm run build                                   # tsc 編譯，須通過
+firebase use prod                               # 切到正式專案 (task-dispatch-system)
+firebase deploy --only functions                # 部署</code></pre>
+
+      <h3>5.3 環境切換</h3>
+      <table>
+        <tr><th>環境</th><th>前端</th><th>後端 Firebase Project ID</th></tr>
+        <tr><td>Production</td><td>Vercel</td><td><code>task-dispatch-system</code>（.firebaserc 別名 <code>prod</code>）</td></tr>
+        <tr><td>Test</td><td>Vercel（預覽）</td><td><code>task-dispatch-system-test</code></td></tr>
+        <tr><td>Local</td><td><code>npm run dev</code></td><td>Firebase Emulator Suite</td></tr>
+      </table>
+      <pre><code># 前端環境切換（改寫 .env.local 的 NEXT_PUBLIC_ENV）
+npm run env:prod      # 切正式
+npm run env:test      # 切測試
+npm run dev:prod      # 切正式並啟動 dev
+npm run dev:test      # 切測試並啟動 dev
+
+# 後端環境切換
+firebase use prod                         # 正式 (task-dispatch-system)
+firebase use test                         # 測試 (task-dispatch-system-test)</code></pre>
+
+      <div class="callout ok">
+        <p><strong>部署前驗證（必做）：</strong>前端 <code>npm run build</code>、後端 <code>cd functions &amp;&amp; npm run build</code> 都必須無錯誤才可部署。本專案無自動化測試，build 通過 + 測試環境人工驗證是唯一品質關卡。</p>
+      </div>
+      <p>完整部署細節與環境設定指南已隨原始碼交付給接手團隊（私有 repo）。</p>
+    </section>
+
+    <!-- 6 程式碼地圖 -->
+    <section id="codemap">
+      <h2><span class="num">6</span>程式碼地圖（關鍵檔案）</h2>
+      <table>
+        <tr><th>功能</th><th>檔案路徑</th></tr>
+        <tr><td>任務 CRUD 統一入口（呼叫 Cloud Functions）</td><td><code>components/firestore.ts</code></td></tr>
+        <tr><td>所有 Cloud Functions（LINE 通知 / Webhook / 任務 CRUD）</td><td><code>functions/src/index.ts</code></td></tr>
+        <tr><td>LINE push API 封裝</td><td><code>functions/src/line.ts</code></td></tr>
+        <tr><td>API 認證 / 限流中間件</td><td><code>lib/apiMiddleware.ts</code></td></tr>
+        <tr><td>Firebase Admin SDK / token 驗證</td><td><code>lib/firebase-admin.ts</code></td></tr>
+        <tr><td>全域用戶狀態 / 角色</td><td><code>context/UserContext.tsx</code></td></tr>
+        <tr><td>Firebase 客戶端設定 / 環境切換</td><td><code>firebaseConfig.ts</code>、<code>scripts/switch-env.js</code></td></tr>
+        <tr><td>Firestore 安全規則</td><td><code>firestore.rules</code></td></tr>
+        <tr><td>用戶 CRUD API</td><td><code>app/api/users/route.ts</code></td></tr>
+        <tr><td>距離計算 API（Google Maps 代理）</td><td><code>app/api/distance/route.ts</code></td></tr>
+        <tr><td>任務表單（大型元件）</td><td><code>components/TaskForm.tsx</code></td></tr>
+        <tr><td>Firestore CRUD Hooks</td><td><code>hooks/useFirestore*.ts</code></td></tr>
+      </table>
+    </section>
+
+    <!-- 7 啟動 checklist -->
+    <section id="checklist">
+      <h2><span class="num">7</span>啟動 Checklist（最小必要）</h2>
+      <p>把系統跑起來只需要這幾步：</p>
+      <ul class="check">
+        <li>接受 GitHub 邀請，clone 兩個 repo：<code>car-dispatch-system-1</code>（前端）、<code>car-dispatch-functions</code>（後端）</li>
+        <li>向原方索取密鑰，建立 <code>.env.local</code>（前端）與 <code>functions/.env.*</code>（後端）；格式參考私有 repo 內的 env-setup-guide</li>
+        <li>前端：<code>npm install</code> → <code>npm run dev:test</code>，確認本機能登入、看到任務列表</li>
+        <li>確認 <code>npm run build</code>（前端）與 <code>cd functions &amp;&amp; npm run build</code>（後端）皆通過</li>
+        <li>部署：前端 <code>git push origin main</code>（Vercel 自動部署）；後端 <code>cd functions &amp;&amp; firebase use prod &amp;&amp; firebase deploy --only functions</code></li>
+        <li>端到端確認：建立任務 → LINE 收到派單 → 司機接單 → 完成 → 結算匯出</li>
+      </ul>
+    </section>
+
+    <!-- 8 附錄 -->
+    <section id="docs">
+      <h2><span class="num">8</span>附錄：完整文件</h2>
+      <p>原專案採 Spec-Driven 開發，已累積完整規格與操作指南，<strong>全部隨原始碼存放於私有 repo，已開放協作權限給接手團隊</strong>：</p>
+      <div class="grid">
+        <div class="card">
+          <h3 style="margin-top:0">功能規格 specs/features</h3>
+          001 任務管理 · 002 司機管理 · 003 用戶與認證 · 004 結算 · 005 LINE 整合 · 006 儀表板
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">資料模型 specs/data-model</h3>
+          001 Firestore Schema（完整欄位定義）
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">操作指南 guides</h3>
+          部署指南 · 環境設定 · 使用手冊 · 結算指南
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">取得方式</h3>
+          接受 GitHub 協作邀請後即可於前端私有 repo 的 <code>docs/</code> 目錄取得以上全部文件。
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      智能車輛調度系統（Car Dispatch System）· 系統交接文件 v1.1 · 2026-06<br/>
+      架構圖與流程圖由 gpt-image2 生成 · 本文件以 GitHub Pages 發佈
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>
